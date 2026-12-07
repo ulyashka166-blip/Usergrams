@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usergram</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#707579;--acc:#3390ec;--bub:#f1f3f4;--line:#e7e8ea;--chat:#dfe9d6;--wall:linear-gradient(160deg,#ff9a3c,#3aa0ff);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17212b;--fg:#f1f1f1;--mut:#8a98a6;--bub:#222f3d;--line:#0e1621;--chat:#0e1621}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);display:flex;justify-content:center}
+#app{width:100%;max-width:460px;height:100%;position:relative;overflow:hidden;background:var(--bg)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}.screen.on{display:flex}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600}
+header button{background:none;border:0;color:var(--acc);font-size:22px;cursor:pointer}
+.av{width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.row{display:flex;gap:12px;padding:12px 14px;cursor:pointer;align-items:center}
+.row:hover{background:var(--bub)}.row small{color:var(--mut);display:block;margin-top:2px}
+.fab{position:absolute;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 2px 8px #0004}
+#msgs{flex:1;overflow-y:auto;background:radial-gradient(circle,#ffffff30 2px,transparent 3px) 0 0/34px 34px,var(--wall);padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;background:var(--bub);padding:9px 12px;border-radius:14px;align-self:flex-start;line-height:1.4;word-break:break-all}
+.m.me{align-self:flex-end;background:var(--acc);color:#fff}
+.kb{display:flex;gap:6px;margin-top:6px}
+.btn{flex:1;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px;font-size:15px;cursor:pointer}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:8px;color:#fff;margin-bottom:4px}
+.pad{padding:14px;overflow-y:auto;flex:1}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card b{word-break:break-all}.mut{color:var(--mut);font-size:13px}
+h3{margin:14px 0 8px}
+.kb{flex-wrap:wrap}.btn.alt{background:var(--bub);color:var(--fg)}
+.promo{margin-left:auto;background:var(--acc);color:#fff!important;font-size:13px!important;padding:6px 12px;border-radius:14px}
+.pfx{color:#8a8f94;font-weight:600}
+.glis{background:repeating-linear-gradient(-45deg,#8b0000 0 6px,#fff 6px 12px);background-size:34px 34px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.6px #8b0000;font-weight:700;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:34px 0}}
+body.xmas{--acc:#c8312f;--wall:linear-gradient(160deg,#0f6b3a,#c8312f)}
+body.xmas #app{background-image:radial-gradient(#fff 1.5px,transparent 2.5px),radial-gradient(#fff8 1px,transparent 2px);background-size:46px 46px,23px 31px}
+input{font:inherit}
+.nvt{display:inline-block;font-size:13px;font-weight:800;background:repeating-linear-gradient(-45deg,#e9a8ff 0 6px,#8a2bff 6px 12px);background-size:34px 34px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.5px #b44dff;filter:drop-shadow(0 0 4px #b44dff);animation:sh 1s linear infinite}
+.xg{background:repeating-linear-gradient(-45deg,#d62828 0 6px,#fff 6px 12px,#1b9e4b 12px 18px);background-size:102px 102px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.6px #1b6e3a;font-weight:700;animation:xs 3s linear infinite}
+@keyframes xs{to{background-position:102px 0}}
+</style></head><body><div id="app">
+
+<div class="screen on" id="home">
+ <header><span style="font-size:20px">Usergram</span><button class="promo" onclick="$('pmsg').textContent='';show('promo')">promo code</button></header>
+ <div class="row" onclick="show('chat')"><div class="av">R</div><div><b>RandomUser bot</b><small>welcome to Usergram</small></div></div>
+ <button class="fab" onclick="openSettings()" aria-label="Настройки">⚙</button>
+</div>
+
+<div class="screen" id="chat">
+ <header><button onclick="show('home')">←</button><div class="av" style="width:36px;height:36px">R</div><span>RandomUser bot</span></header>
+ <div id="msgs"></div>
+</div>
+
+<div class="screen" id="settings">
+ <header><button onclick="show('home')">←</button><span>Настройки</span></header>
+ <div class="pad">
+  <div class="card" id="prof"></div>
+  <div id="edit"></div>
+  <div class="card"><div><b>Кошелёк</b><div class="mut">Баланс: <span id="bal"></span> TON</div><div class="mut">Бесплатных прокрутов: <span id="free"></span></div></div></div>
+  <button class="btn" style="width:100%" onclick="openFragment()">Биржа (Fragment)</button>
+  <h3>Мои user name</h3><div id="mine"></div>
+ </div>
+</div>
+
+<div class="screen" id="promo">
+ <header><button onclick="show('home')">←</button><span>Промокод</span></header>
+ <div class="pad"><div class="kb"><input id="pc" placeholder="promo code" autocomplete="off" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bub);color:var(--fg)"><button class="btn" style="flex:none" onclick="usePromo()">Применить</button></div><div id="pmsg" style="margin-top:12px"></div></div>
+</div>
+
+<div class="screen" id="fragment">
+ <header><button onclick="openSettings()">←</button><span>Fragment</span></header>
+ <div class="pad"><div class="mut" style="margin-bottom:10px">Баланс: <span id="bal2"></span> TON. Продавай user name за TON.</div><div id="sell"></div></div>
+</div>
+</div>
+<script>
+const KEY="usergram_v1";
+let S={ton:50,spins:0,names:[],name:"Игрок",prefix:"new",handle:null,codes:[]};
+try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.random()*(b-a)+a, pick=s=>s[Math.floor(Math.random()*s.length)];
+const L="abcdefghijklmnopqrstuvwxyz",D="0123456789",SY="#_-=~$₽";
+const words=["cool","king","wolf","ninja","moon","star","fire","dark","neo","max","boss","alex"];
+const gen=(n,set)=>Array.from({length:n},()=>pick(set)).join("");
+function roll(){
+ const r=Math.random();
+ if(r<.002) return{n:gen(3,L+SY),t:"Легендарный",c:"#e0a800",p:Math.round(rnd(250,290))};
+ if(r<.02)  return{n:pick(SY)+gen(3,L)+pick(SY),t:"Эпический",c:"#a64ee0",p:Math.round(rnd(100,200))};
+ if(r<.10)  return{n:gen(5,L),t:"Редкий",c:"#3390ec",p:Math.round(rnd(30,90))};
+ if(r<.30)  return{n:pick(words)+pick("_-~$")+gen(2,D),t:"Необычный",c:"#2e9e5b",p:Math.round(rnd(7,25))};
+ return{n:gen(Math.floor(rnd(8,12)),L+D+"_-"),t:"Обычный",c:"#8a98a6",p:Math.round(rnd(2,6))};
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const freeLeft=()=>Math.max(0,5-S.spins);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="chat"&&!$("msgs").children.length)start();}
+function add(html,me){const d=document.createElement("div");d.className="m"+(me?" me":"");d.innerHTML=html;$("msgs").appendChild(d);$("msgs").scrollTop=1e9}
+const kb=()=>`<div class="kb"><button class="btn" onclick="spin(this)">крутить user name</button></div>`;
+function start(){add("welcome to Usergram"+kb())}
+function spin(b){
+ b.closest(".kb").remove();
+ add("крутить user name",true);
+ const x=roll(), pay=freeLeft()>0?0:x.p;
+ if(pay>S.ton){add(`Выпал <b>@${esc(x.n)}</b>, но он стоит ${x.p} TON, а у тебя ${S.ton}. Продай что-нибудь на Fragment.`+kb());return}
+ S.ton-=pay;S.spins++;S.names.push({n:x.n,t:x.t,c:x.c,v:Math.max(1,Math.round(x.p*rnd(.7,1.2)))});save();
+ add(`<span class="tag" style="background:${x.c}">${x.t}</span><br>Твой новый user name: <b>@${esc(x.n)}</b><br><span class="mut">${pay?"Списано "+pay+" TON":"Бесплатный прокрут"} · бесплатных осталось: ${freeLeft()} · баланс: ${S.ton} TON</span>`+kb());
+}
+function openSettings(){
+ renderProf();
+ $("bal").textContent=S.ton;$("free").textContent=freeLeft();
+ $("mine").innerHTML=S.names.length?S.names.map(u=>`<div class="card"><b>${hd(u.n)}</b>${nv(u)}</div>`).join(""):'<div class="mut">Пока пусто. Покрути в чате!</div>';
+ show("settings");
+}
+function openFragment(){
+ $("bal2").textContent=S.ton;
+ $("sell").innerHTML=S.names.length?S.names.map((u,i)=>`<div class="card"><div><b>${hd(u.n)}</b><div class="mut">${u.t==="Особый"?'<span class="nvt">Особый</span>':u.t}</div></div>${u.n==="GL1st200"?'<span style="font-weight:700;color:#8c0b1f">NO SELL<span style="color:#4a4d52;font-weight:900;-webkit-text-stroke:1px #4a4d52">#</span></span>':`<button class="btn" style="flex:none" onclick="sell(${i})">Продать за ${u.v} TON</button>`}</div>`).join(""):'<div class="mut">Нечего продавать.</div>';
+ show("fragment");
+}
+function sell(i){if(S.names[i].n==="GL1st200")return;const u=S.names.splice(i,1)[0];if(S.handle===u.n)S.handle=null;S.ton+=u.v;save();openFragment()}
+const PF={new:{t:"[^NewPlayer^]",c:"pfx"},glis:{t:"[GlisTTatui]",c:"glis"}};
+const pfx=k=>`<span class="${PF[k].c}">${PF[k].t}</span>`;
+function renderProf(){
+ $("prof").innerHTML=`<div><div>${pfx(S.prefix)} <b>${esc(S.name)}</b></div><div class="mut">${S.handle?hd(S.handle):"user name не выбран"}</div></div>`;
+ const hs=S.names.map((u,i)=>`<button class="btn alt" onclick="setH(${i})">${hd(u.n)}</button>`).join("")||'<span class="mut">Пока нет user name</span>';
+ const ps=["new",...(S.glis?["glis"]:[])].map(k=>`<button class="btn alt" onclick="setP('${k}')">${pfx(k)}</button>`).join("");
+ $("edit").innerHTML=`<div class="card" style="display:block"><div class="mut">Имя</div><div class="kb"><input id="nm" value="${esc(S.name).replace(/"/g,"&quot;")}" maxlength="24" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bub);color:var(--fg)"><button class="btn" style="flex:none" onclick="setN()">OK</button></div><div class="mut" style="margin-top:10px">Мой user name</div><div class="kb">${hs}</div><div class="mut" style="margin-top:10px">Префикс</div><div class="kb">${ps}</div></div>`;
+}
+function setN(){const v=$("nm").value.trim();if(v){S.name=v;save();renderProf()}}
+function setH(i){S.handle=S.names[i].n;save();renderProf()}
+function setP(k){S.prefix=k;save();renderProf()}
+const hd=n=>n==="GL1st200"?'<span class="xg">@GL1st200</span> ☆':"@"+esc(n);
+const nv=u=>u.t==="Особый"?'<span class="nvt">Особый</span>':`<span class="tag" style="background:${u.c};margin:0">${u.t}</span>`;
+function theme(){document.body.classList.toggle("xmas",!!S.xmas)}
+function usePromo(){
+ const c=$("pc").value.trim().toUpperCase().replace(/®/g,""),m=$("pmsg");
+ const R={
+  FREETON:()=>{S.ton+=20;return"+20 TON"},
+  REBOOTUSER:()=>{S.ton+=45;return"+45 TON"},
+  USERGL1ST:()=>{if(S.names.some(x=>x.n==="GL1st200"))return"user name @GL1st200 уже у тебя";S.names.push({n:"GL1st200",t:"Особый",c:"#c8312f",v:250});return"user name @GL1st200 ☆"},
+  CUSTOM:()=>{S.custom=true;return"Стикеры для чатов включены (добавим позже)"},
+  NEWYEARS:()=>{S.ton+=250;S.xmas=true;theme();return"+250 TON и новогодняя тема 🎄"},
+  GL1ST200:()=>{S.ton+=1000;S.glis=true;S.prefix="glis";return"+1000 TON и префикс [GlisTTatui]. Свои обои и темы добавим позже"}
+ };
+ if(!R[c]){m.textContent="Такого промокода нет";return}
+ S.uses=S.uses||{};if((S.uses[c]||0)>=9999999){m.textContent="Лимит активаций исчерпан";return}
+ S.uses[c]=(S.uses[c]||0)+1;const r=R[c]();save();$("pc").value="";m.textContent="Активировано: "+r+". Баланс: "+S.ton+" TON. Активаций: "+S.uses[c]+" из 9999999+";
+}
+theme();
+</script></body></html>
